@@ -1,0 +1,8 @@
+{
+  "portal_url": "https://example-library.org/account/loans",
+  "username_env": "LIBRARY_USER",
+  "password_env": "LIBRARY_PASS",
+  "headless": false,
+  "dry_run": true,
+  "log_file": "renewal_log.csv"
+}
