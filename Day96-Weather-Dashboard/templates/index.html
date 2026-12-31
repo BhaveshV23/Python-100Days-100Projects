@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open-Meteo Weather Board</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 920px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    form {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      border: none;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .temp { font-size: 2.6rem; font-weight: 700; color: #f8fafc; }
+    .meta { color: #94a3b8; font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.75rem;
+    }
+    .day {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+    .day strong { display: block; margin-bottom: 0.25rem; }
+    .error {
+      background: #450a0a;
+      border: 1px solid #991b1b;
+      color: #fecaca;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Weather Dashboard</h1>
+  <p class="meta">Powered by Open-Meteo Geocoding &amp; Forecast APIs (no API key needed).</p>
+
+  <form method="get">
+    <input type="text" name="city" value="{{ city }}" placeholder="Enter a city (e.g., Pune, Tokyo, London)" required>
+    <button type="submit">Search</button>
+  </form>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if weather %}
+    <div class="card hero">
+      <div>
+        <h2 style="margin:0 0 0.25rem;">{{ weather.name }}{% if weather.region %}, {{ weather.region }}{% endif %}</h2>
+        <div class="meta">{{ weather.country }} · {{ weather.condition }} · {{ weather.timezone }}</div>
+      </div>
+      <div class="temp">{{ weather.temp_c }}°C</div>
+      <div class="meta">
+        Feels like {{ weather.feels_like_c }}°C<br>
+        Humidity {{ weather.humidity }}% · Wind {{ weather.wind_kmh }} km/h
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">7-Day Forecast</h3>
+      <div class="grid">
+        {% for d in weather.days %}
+          <div class="day">
+            <strong>{{ d.date }}</strong>
+            <div class="meta">{{ d.condition }}</div>
+            <div>{{ d.max_c }}° / {{ d.min_c }}°C</div>
+            <div class="meta">Rain: {{ d.precip_prob }}%</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</body>
+</html>
