@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Board — Flask Kanban{% endblock %}
+{% block content %}
+  <style>
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .toolbar input, .toolbar select, .toolbar button, .toolbar a {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: #fff !important;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-add {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 2fr 2fr 120px 150px 110px;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 860px) {
+      .quick-add { grid-template-columns: 1fr; }
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .board { grid-template-columns: 1fr; }
+    }
+    .column {
+      background: #eef2f6;
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 360px;
+    }
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #334155;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: grab;
+    }
+    .card.dragging { opacity: 0.5; }
+    .card-title { font-weight: 600; margin: 0 0 6px; }
+    .card.done .card-title { text-decoration: line-through; color: var(--muted); }
+    .card-notes { font-size: 13px; color: var(--muted); margin: 0 0 8px; white-space: pre-wrap; }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .pill { padding: 2px 8px; border-radius: 999px; font-weight: 600; text-transform: capitalize; }
+    .pill.high { background: #fee2e2; color: #991b1b; }
+    .pill.medium { background: #fef3c7; color: #92400e; }
+    .pill.low { background: #e0f2fe; color: #075985; }
+    .actions { display: flex; gap: 6px; margin-top: 10px; }
+    .actions form { margin: 0; }
+    .actions button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .actions .del { color: #b91c1c; border-color: #fecaca; }
+  </style>
+
+  <form class="toolbar" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search tasks...">
+    <select name="priority">
+      <option value="">All priorities</option>
+      <option value="high" {% if priority == 'high' %}selected{% endif %}>High</option>
+      <option value="medium" {% if priority == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="low" {% if priority == 'low' %}selected{% endif %}>Low</option>
+    </select>
+    <button class="btn-primary" type="submit">Filter</button>
+    <a href="{{ url_for('index') }}">Reset</a>
+  </form>
+
+  <form class="quick-add" method="post" action="{{ url_for('create_task') }}">
+    <input type="text" name="title" placeholder="New task title..." required>
+    <input type="text" name="notes" placeholder="Optional notes...">
+    <select name="priority">
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="low">Low</option>
+    </select>
+    <input type="date" name="due_date">
+    <button class="btn-primary" type="submit">Add Task</button>
+  </form>
+
+  {% set labels = {"todo": "To Do", "doing": "In Progress", "done": "Done"} %}
+  <div class="board">
+    {% for col_key, col_tasks in columns.items() %}
+      <section class="column" data-status="{{ col_key }}">
+        <div class="column-header">
+          <span>{{ labels[col_key] }}</span>
+          <span>{{ col_tasks|length }}</span>
+        </div>
+        <div class="dropzone" data-status="{{ col_key }}">
+          {% for task in col_tasks %}
+            <article class="card {{ 'done' if task.completed else '' }}" draggable="true" data-id="{{ task.id }}">
+              <h3 class="card-title">{{ task.title }}</h3>
+              {% if task.notes %}<p class="card-notes">{{ task.notes }}</p>{% endif %}
+              <div class="meta">
+                <span class="pill {{ task.priority }}">{{ task.priority }}</span>
+                <span>{{ task.due_date or "" }}</span>
+              </div>
+              <div class="actions">
+                <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}">
+                  <button type="submit">{{ "Undo" if task.completed else "Cross off" }}</button>
+                </form>
+                <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}">
+                  <button class="del" type="submit">Delete</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <script>
+    let draggedCard = null;
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("dragstart", () => {
+        draggedCard = card;
+        card.classList.add("dragging");
+      });
+      card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+        draggedCard = null;
+      });
+    });
+
+    document.querySelectorAll(".dropzone").forEach((zone) => {
+      zone.addEventListener("dragover", (e) => e.preventDefault());
+      zone.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        if (!draggedCard) return;
+        const newStatus = zone.dataset.status;
+        zone.prepend(draggedCard);
+        draggedCard.classList.toggle("done", newStatus === "done");
+
+        await fetch(`/api/tasks/${draggedCard.dataset.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        });
+      });
+    });
+  </script>
+{% endblock %}
