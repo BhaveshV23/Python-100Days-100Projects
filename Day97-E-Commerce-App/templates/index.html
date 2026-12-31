@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Store</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #f8fafc; color: #0f172a; }
+    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+    button { background: #0f172a; color: #fff; border: none; padding: 0.5rem 0.9rem; border-radius: 8px; cursor: pointer; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .checkout-btn { width: 100%; background: #16a34a; font-weight: 600; padding: 0.75rem; margin-top: 0.75rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.4rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Mini Store</h1>
+  <div class="layout">
+    <div>
+      {% for p in products %}
+        <div class="card">
+          <div class="row">
+            <strong>{{ p.name }}</strong>
+            <span>{{ p.unit_amount | money }}</span>
+          </div>
+          <p style="color:#475569; margin: 0.4rem 0 0.8rem;">{{ p.description }}</p>
+          <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}">
+            <button type="submit">Add to Cart</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Cart</h2>
+      {% if cart_items %}
+        {% for item in cart_items %}
+          <div class="row">
+            <div>
+              <div>{{ item.name }} × {{ item.qty }}</div>
+              <small style="color:#64748b;">{{ item.line_total | money }}</small>
+            </div>
+            <form method="post" action="{{ url_for('remove_from_cart', product_id=item.id) }}">
+              <button type="submit" class="btn-secondary">−</button>
+            </form>
+          </div>
+        {% endfor %}
+        <hr>
+        <div class="row"><strong>Subtotal</strong><strong>{{ subtotal | money }}</strong></div>
+        <form method="post" action="{{ url_for('checkout') }}">
+          <button type="submit" class="checkout-btn">Pay with Stripe</button>
+        </form>
+      {% else %}
+        <p style="color:#64748b;">Your cart is empty.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
