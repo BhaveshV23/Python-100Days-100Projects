@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Remote-Work Cafes{% endblock %}
+{% block content %}
+  <form method="get" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px; align-items:center;">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search cafe name..." style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; min-width:210px;">
+    <select name="location" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+      <option value="">All areas</option>
+      {% for loc in locations %}
+        <option value="{{ loc }}" {% if filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+      {% endfor %}
+    </select>
+    <label><input type="checkbox" name="wifi" value="1" {% if filters.wifi %}checked{% endif %}> Wi-Fi</label>
+    <label><input type="checkbox" name="sockets" value="1" {% if filters.sockets %}checked{% endif %}> Power</label>
+    <label><input type="checkbox" name="toilet" value="1" {% if filters.toilet %}checked{% endif %}> Toilet</label>
+    <label><input type="checkbox" name="calls" value="1" {% if filters.calls %}checked{% endif %}> Calls</label>
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn" href="{{ url_for('index') }}">Reset</a>
+  </form>
+
+  <p style="color:#475569; margin-top:0;">Showing {{ cafes|length }} cafe{{ '' if cafes|length == 1 else 's' }}.</p>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:18px;">
+    {% for cafe in cafes %}
+      <article style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; display:flex; flex-direction:column;">
+        <img src="{{ cafe.img_url }}" alt="{{ cafe.name }}" loading="lazy" style="width:100%; height:180px; object-fit:cover; background:#e2e8f0;">
+        <div style="padding:16px; display:flex; flex-direction:column; gap:10px; flex:1;">
+          <div style="display:flex; justify-content:space-between; gap:8px; align-items:baseline;">
+            <h2 style="margin:0; font-size:18px;">{{ cafe.name }}</h2>
+            <span style="font-size:13px; color:#475569; white-space:nowrap;">{{ cafe.location }}</span>
+          </div>
+          <div style="font-size:14px; color:#334155;">
+            Wi-Fi: {{ "Yes" if cafe.has_wifi else "No" }} ·
+            Power: {{ "Yes" if cafe.has_sockets else "No" }} ·
+            Toilet: {{ "Yes" if cafe.has_toilet else "No" }} ·
+            Calls: {{ "Yes" if cafe.can_take_calls else "No" }}
+          </div>
+          <div style="font-size:13px; color:#64748b;">
+            Seats: {{ cafe.seats or "N/A" }} · Coffee: {{ cafe.coffee_price or "N/A" }}
+          </div>
+          <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center; padding-top:8px;">
+            <a class="btn" href="{{ cafe.map_url }}" target="_blank" rel="noopener noreferrer">Open Map</a>
+            <form method="post" action="{{ url_for('delete_cafe', cafe_id=cafe.id) }}" onsubmit="return confirm('Delete {{ cafe.name }}?');">
+              <button class="btn btn-danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <p>No cafes match your filters.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

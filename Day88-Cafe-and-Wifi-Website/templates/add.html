@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Add a Cafe{% endblock %}
+{% block content %}
+  <h1 style="margin-top:0;">Add a Laptop-Friendly Cafe</h1>
+  <form method="post" style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:24px; max-width:560px; display:grid; gap:14px;">
+    <label>Name* <input type="text" name="name" required style="width:100%; padding:8px 10px; margin-top:4px;"></label>
+    <label>Area / Location* <input type="text" name="location" required style="width:100%; padding:8px 10px; margin-top:4px;"></label>
+    <label>Google Maps URL* <input type="url" name="map_url" required style="width:100%; padding:8px 10px; margin-top:4px;"></label>
+    <label>Photo URL* <input type="url" name="img_url" required style="width:100%; padding:8px 10px; margin-top:4px;"></label>
+    <label>Seats <input type="text" name="seats" placeholder="e.g. 20-30" style="width:100%; padding:8px 10px; margin-top:4px;"></label>
+    <label>Coffee Price <input type="text" name="coffee_price" placeholder="e.g. £2.80" style="width:100%; padding:8px 10px; margin-top:4px;"></label>
+    <div style="display:flex; flex-wrap:wrap; gap:16px;">
+      <label><input type="checkbox" name="has_wifi" value="1"> Wi-Fi</label>
+      <label><input type="checkbox" name="has_sockets" value="1"> Power Sockets</label>
+      <label><input type="checkbox" name="has_toilet" value="1"> Toilet</label>
+      <label><input type="checkbox" name="can_take_calls" value="1"> Calls Allowed</label>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-primary" type="submit">Save Cafe</button>
+      <a class="btn" href="{{ url_for('index') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
