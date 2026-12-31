@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dominant Color Finder</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    h1 { margin-bottom: 0.5rem; }
+    form {
+      background: #fff;
+      padding: 1.25rem;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    input[type="number"] { width: 4rem; padding: 0.4rem; }
+    button {
+      background: #111827;
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #374151; }
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .results { grid-template-columns: 1fr; }
+    }
+    .preview img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+    }
+    .palette {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #fff;
+      padding: 0.5rem;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+    .swatch {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+    .meta {
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+    .meta strong {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      cursor: pointer;
+    }
+    .bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dominant Color Finder</h1>
+  <p>Upload an image to extract its most common colors using K-Means clustering.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="image" accept="image/*" required>
+    <label>
+      Colors:
+      <input type="number" name="num_colors" min="1" max="20" value="{{ n_colors }}">
+    </label>
+    <button type="submit">Extract Colors</button>
+  </form>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if palette %}
+    <div class="results">
+      <div class="preview">
+        <img src="{{ preview_url }}" alt="Uploaded image preview">
+      </div>
+      <div class="palette">
+        {% for color in palette %}
+          <div class="swatch-row">
+            <div class="swatch" style="background: {{ color.hex }}"></div>
+            <div class="meta">
+              <strong title="Click to copy" onclick="navigator.clipboard.writeText('{{ color.hex }}')">{{ color.hex }}</strong>
+              <div>{{ color.rgb }} · {{ color.percent }}%</div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar" style="width: {{ color.percent }}%; background: {{ color.hex }}"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</body>
+</html>
